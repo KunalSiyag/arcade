@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Puddle World</title>
+    <link rel="icon" href="data:," />
+    <style>
+      html, body { margin: 0; height: 100%; background: #050806; overflow: hidden; }
+      canvas#view { display: block; width: 100vw; height: 100vh; }
+      #hud { position: fixed; left: 12px; bottom: 10px; font: 12px/1.4 system-ui, sans-serif; color: #cfe; opacity: .7; }
+      #stats { position: fixed; left: 12px; top: 10px; font: 12px/1.4 ui-monospace, monospace; color: #fff; background: rgba(0,0,0,.5); padding: 4px 8px; display: none; }
+    </style>
+    <script defer src="./assets/puddle-world.js"></script>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="hud">W / Up walk &nbsp; S / Down back &nbsp; A D / Left Right turn</div>
+    <div id="stats"></div>
+    <script nomodule>document.body.innerHTML = '<p style="color:#ccc;font:14px system-ui;padding:24px">This browser cannot run ES modules, which the development server needs. Open the production build in final/stage2/game instead.</p>';</script>
+  </body>
+</html>

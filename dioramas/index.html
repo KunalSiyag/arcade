@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Living Dioramas</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas#view { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; touch-action: none; cursor: grab; }
+  canvas#view:active { cursor: grabbing; }
+  #ui { position: fixed; inset: 0; pointer-events: none; color: #e9e4da; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; opacity: 0; transition: opacity .5s ease; }
+  #ui.in { opacity: 1; }
+  #ui.out { opacity: 0; transition: opacity .4s ease; }
+  #head { position: absolute; left: 4.2vw; top: 6.2vh; }
+  #num { font: 500 11px/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: .28em; text-transform: uppercase; color: rgba(233,228,218,.5); }
+  #title { margin: .32em 0 .12em; font-weight: 400; font-size: clamp(26px, 3.1vw, 46px); letter-spacing: .02em; text-shadow: 0 2px 24px rgba(0,0,0,.6); }
+  #sub { font: italic 400 clamp(12px, 1.05vw, 16px)/1.2 inherit; color: rgba(233,228,218,.62); letter-spacing: .04em; }
+  #acts { position: absolute; left: 4.2vw; bottom: 7vh; display: flex; gap: 10px; flex-wrap: wrap; }
+  .act { pointer-events: auto; all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .7em; padding: .55em 1.05em .55em .6em; border-radius: 999px;
+    font: 500 12px/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase;
+    color: rgba(233,228,218,.82); background: rgba(14,16,18,.42); border: 1px solid rgba(233,228,218,.16); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    transition: background .25s, border-color .25s, color .25s; }
+  .act:hover { background: rgba(40,44,48,.55); border-color: rgba(233,228,218,.4); color: #fff; }
+  .act.on { background: rgba(233,228,218,.9); color: #101214; border-color: transparent; }
+  .act .k { display: inline-grid; place-items: center; min-width: 1.75em; height: 1.75em; border-radius: 50%; border: 1px solid currentColor; font-size: 10.5px; letter-spacing: 0; opacity: .8; }
+  #nav { position: absolute; right: 4.2vw; bottom: 7vh; display: flex; gap: 8px; }
+  .navb { pointer-events: auto; all: unset; cursor: pointer; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font: 500 12px/1 ui-sans-serif, system-ui, sans-serif;
+    color: rgba(233,228,218,.6); border: 1px solid rgba(233,228,218,.16); background: rgba(14,16,18,.42); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: all .25s; }
+  .navb:hover { color: #fff; border-color: rgba(233,228,218,.45); }
+  .navb.on { background: rgba(233,228,218,.9); color: #101214; border-color: transparent; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="ui">
+  <div id="head"><div id="num"></div><h1 id="title"></h1><div id="sub"></div></div>
+  <div id="acts"></div>
+  <div id="nav"></div>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

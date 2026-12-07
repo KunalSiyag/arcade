@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAWNLINE RALLY</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2305080a'/%3E%3Cpath d='M2 12 8 3l6 9z' fill='%23ff6a1f'/%3E%3C/svg%3E">
+<style>
+  html, body { margin: 0; height: 100%; background: #05080a; overflow: hidden; font-family: Inter, 'Helvetica Neue', Arial, sans-serif; color: #f2efe8; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #hud { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s; text-shadow: 0 2px 10px rgba(0,0,0,.55); }
+  #speedo { position: absolute; right: 4.2vw; bottom: 5vh; text-align: right; }
+  #speed { font-size: 7.4vh; font-weight: 900; font-style: italic; line-height: .9; letter-spacing: -0.02em; }
+  #unit { font-size: 1.7vh; font-weight: 700; opacity: .75; letter-spacing: .14em; }
+  #gear { position: absolute; right: calc(4.2vw + 15.5vh); bottom: 5.2vh; font-size: 6.2vh; font-weight: 900; font-style: italic; color: #ff6a1f; }
+  #rpm { width: 26vh; height: 1.1vh; background: rgba(255,255,255,.16); margin-top: 1.2vh; margin-left: auto; transform: skewX(-18deg); overflow: hidden; }
+  #rpmfill { height: 100%; width: 0; background: linear-gradient(90deg, #f2efe8 0%, #f2efe8 70%, #ff6a1f 86%, #e3261c 100%); }
+  #clock { position: absolute; left: 4.2vw; top: 4.5vh; }
+  #label { font-size: 1.5vh; letter-spacing: .28em; opacity: .75; font-weight: 700; }
+  #time { font-size: 5.6vh; font-weight: 900; font-style: italic; letter-spacing: -0.01em; }
+  #prog { position: absolute; left: 4.2vw; top: calc(4.5vh + 9.6vh); width: 30vh; height: .7vh; background: rgba(255,255,255,.18); transform: skewX(-18deg); overflow: hidden; }
+  #progfill { height: 100%; width: 0; background: #ff6a1f; }
+  #dmg { position: absolute; left: 4.2vw; bottom: 5vh; width: 24vh; }
+  #dmg .bar { height: .8vh; background: rgba(255,255,255,.16); transform: skewX(-18deg); overflow: hidden; margin-top: .6vh; }
+  #dmgfill { height: 100%; width: 0; background: linear-gradient(90deg, #f2efe8, #e3261c); }
+  #split { position: absolute; left: 50%; top: 9vh; transform: translateX(-50%); font-size: 2.8vh; font-weight: 800; font-style: italic; opacity: 0; transition: opacity .3s; padding: .8vh 2.2vh; background: rgba(255,106,31,.92); color: #101214; text-shadow: none; }
+  #split.show { opacity: 1; }
+  #big { position: absolute; left: 50%; top: 36%; transform: translate(-50%, -50%); font-size: 22vh; font-weight: 900; font-style: italic; color: #f2efe8; }
+  #big.go { color: #ff6a1f; }
+  #msg { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%); text-align: center; font-size: 6vh; font-weight: 900; font-style: italic; line-height: 1.15; }
+  #msg .t { color: #ff6a1f; font-size: 9vh; }
+  #msg .best { font-size: 2.6vh; background: #f2efe8; color: #101214; padding: .3vh 1.2vh; text-shadow: none; vertical-align: middle; }
+  #msg .small { font-size: 2.2vh; font-weight: 700; opacity: .85; letter-spacing: .08em; }
+  #title { position: fixed; inset: 0; display: none; flex-direction: column; justify-content: flex-end; padding: 0 6vw 9vh; pointer-events: none; text-shadow: 0 4px 26px rgba(0,0,0,.7); }
+  #title h1 { margin: 0; font-size: 13vh; line-height: .86; font-weight: 900; font-style: italic; letter-spacing: -0.03em; }
+  #title h1 span { color: #ff6a1f; }
+  #title p { margin: 2.2vh 0 0; font-size: 2.3vh; letter-spacing: .3em; font-weight: 700; opacity: .9; }
+  #title .keys { margin-top: 3vh; font-size: 1.9vh; letter-spacing: .12em; opacity: .8; font-weight: 600; }
+  #fps { position: fixed; right: 1vw; top: 1vh; font-size: 1.4vh; opacity: .35; }
+</style>
+  <script type="module" crossorigin src="./assets/index-BPhB7_XU.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/audio-Bu13RJYa.js">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div id="clock"><div id="label">STAGE TIME</div><div id="time">0:00.00</div><div id="prog"><div id="progfill"></div></div></div>
+  <div id="split"></div>
+  <div id="big"></div>
+  <div id="msg"></div>
+  <div id="dmg"><div id="label">DAMAGE</div><div class="bar"><div id="dmgfill"></div></div></div>
+  <div id="gear">1</div>
+  <div id="speedo"><div id="speed">0</div><div id="unit">KM/H</div><div id="rpm"><div id="rpmfill"></div></div></div>
+</div>
+<div id="title">
+  <h1>DAWNLINE<br><span>RALLY</span></h1>
+  <p>SS1 &nbsp;PINE HOLLOW &nbsp;·&nbsp; 1.7 KM &nbsp;·&nbsp; GRAVEL</p>
+  <div class="keys">ENTER start &nbsp;·&nbsp; ARROWS / WASD drive &nbsp;·&nbsp; SPACE handbrake &nbsp;·&nbsp; C camera &nbsp;·&nbsp; R restart &nbsp;·&nbsp; H hide HUD</div>
+</div>
+</body>
+</html>

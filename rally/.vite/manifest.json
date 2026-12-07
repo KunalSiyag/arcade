@@ -1,0 +1,24 @@
+{
+  "_audio-Bu13RJYa.js": {
+    "file": "assets/audio-Bu13RJYa.js",
+    "name": "audio"
+  },
+  "index.html": {
+    "file": "assets/index-BPhB7_XU.js",
+    "name": "index",
+    "src": "index.html",
+    "isEntry": true,
+    "imports": [
+      "_audio-Bu13RJYa.js"
+    ]
+  },
+  "src/audio-entry.js": {
+    "file": "assets/audio-entry-CsjeEkMj.js",
+    "name": "audio-entry",
+    "src": "src/audio-entry.js",
+    "isEntry": true,
+    "imports": [
+      "_audio-Bu13RJYa.js"
+    ]
+  }
+}
