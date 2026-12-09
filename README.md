@@ -17,4 +17,4 @@ as reference art.
 | Ice Cave: a walk through a glacier cave | [play](https://kunalsiyag.github.io/arcade/ice-cave/) |
 | Living Dioramas: four interactive miniature worlds | [play](https://kunalsiyag.github.io/arcade/dioramas/) |
 
-Best on a desktop browser with a keyboard (some support a gamepad).
+Play with a keyboard, a gamepad (some games), or on a phone or tablet: on touch screens each game shows an on-screen stick and buttons (`touch-controls.js`). Landscape works best on phones.
