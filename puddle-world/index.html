@@ -3,7 +3,23 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <script src="../touch-controls.js" data-cfg='{"stick":true,"landscape":true,"buttons":[{"label":"Jump","code":"Space","hold":true}]}'></script>
+  <script src="../touch-controls.js" data-cfg='{"stick":true,"analog":true,"landscape":true,"css":"#hud{display:none}"}'></script>
+  <script>
+    // Grab the game's input object as it is created (it sets this.virtual = null in its constructor)
+    Object.defineProperty(Object.prototype, "virtual", {
+      configurable: true,
+      set: function (v) {
+        Object.defineProperty(this, "virtual", { value: v, writable: true, enumerable: true, configurable: true });
+        if (this.keys instanceof Set && this.cmd && !window.__pwInput) { window.__pwInput = this; delete Object.prototype.virtual; }
+      }
+    });
+    // Touch stick -> smooth analog walking: push up to walk, down to back up, sideways to turn
+    addEventListener("tc-stick", function (e) {
+      var inp = window.__pwInput, d = e.detail;
+      if (!inp) return;
+      inp.virtual = d.active ? { fwd: Math.max(-1, Math.min(1, -d.y * 1.15)), turn: Math.max(-1, Math.min(1, d.x * 1.1)) } : null;
+    });
+  </script>
     <title>Puddle World</title>
     <link rel="icon" href="data:," />
     <style>

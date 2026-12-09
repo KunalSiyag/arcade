@@ -22,7 +22,10 @@
  *   top:     [{label, code, key?}]          small tap buttons along the top
  *   pointerFix: true              fix movementX/Y + pinch-to-wheel on the canvas
  *   dpr:     1.5                  devicePixelRatio cap (0 = leave alone)
- *   landscape: true               show a "rotate your phone" note in portrait
+ *   landscape: true               show a "rotate your phone" note in portrait; first tap goes
+ *                                 fullscreen and locks landscape where the browser allows it
+ *   analog:  true                 stick sends no arrow keys; the game reads the analog value from
+ *                                 window.tcStick {x, y, active} or the "tc-stick" window event
  *   css:     "..."                extra CSS applied only on touch devices (e.g. to fill the screen)
  */
 (function () {
@@ -54,17 +57,21 @@
     "#tc{position:fixed;inset:0;z-index:2147483000;pointer-events:none;font:600 13px/1 system-ui,-apple-system,sans-serif;color:#fff}",
     "#tc *{box-sizing:border-box}",
     "#tc .tc-look{position:absolute;top:56px;bottom:0;left:42%;right:0;pointer-events:auto;touch-action:none}",
-    "#tc .tc-stick{position:absolute;left:calc(18px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.28);pointer-events:auto;touch-action:none}",
-    "#tc .tc-zone{position:absolute;left:0;bottom:0;width:42%;height:62%;pointer-events:auto;touch-action:none}",
-    "#tc .tc-knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:rgba(255,255,255,.42);box-shadow:0 2px 10px rgba(0,0,0,.35)}",
-    "#tc .tc-btns{position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap-reverse;flex-direction:row-reverse;gap:12px;max-width:220px;justify-content:flex-start}",
-    "#tc .tc-b{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.34);display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:auto;touch-action:none;text-shadow:0 1px 2px rgba(0,0,0,.6);padding:4px}",
-    "#tc .tc-b.on{background:rgba(255,255,255,.42)}",
+    "#tc{--sz:clamp(116px,34vmin,150px);--bs:clamp(58px,18vmin,78px)}",
+    "#tc .tc-stick{position:absolute;left:calc(22px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom));width:var(--sz);height:var(--sz);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.04) 0,rgba(255,255,255,.12) 70%);border:2px solid rgba(255,255,255,.3);pointer-events:auto;touch-action:none;transition:opacity .2s;opacity:.75}",
+    "#tc .tc-stick.act{opacity:1;border-color:rgba(255,255,255,.55)}",
+    "#tc .tc-zone{position:absolute;left:0;bottom:0;width:45%;height:78%;pointer-events:auto;touch-action:none}",
+    "#tc .tc-knob{position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21% 0 0 -21%;will-change:transform;border-radius:50%;background:rgba(255,255,255,.42);box-shadow:0 2px 10px rgba(0,0,0,.35)}",
+    "#tc .tc-btns{position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap-reverse;flex-direction:row-reverse;gap:14px;max-width:calc(var(--bs)*2.6 + 14px);justify-content:flex-start}",
+    "#tc .tc-b{width:var(--bs);height:var(--bs);border-radius:50%;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);transition:transform .06s,background .06s;border:2px solid rgba(255,255,255,.34);display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:auto;touch-action:none;text-shadow:0 1px 2px rgba(0,0,0,.6);padding:4px}",
+    "#tc .tc-b.on{background:rgba(255,255,255,.45);transform:scale(.92)}",
+    "#tc .tc-b:first-child{width:calc(var(--bs)*1.2);height:calc(var(--bs)*1.2);font-size:14px}",
     "#tc .tc-top{position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}",
     "#tc .tc-t{min-width:44px;height:36px;padding:0 10px;border-radius:18px;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none}",
     "#tc .tc-t.on{background:rgba(255,255,255,.35)}",
     "#tc .tc-rot{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:rgba(0,0,0,.78);pointer-events:auto;font-size:16px;text-align:center;padding:24px}",
     "#tc .tc-rot small{opacity:.7;font-weight:500}",
+    "#tc .tc-go{margin-top:6px;padding:12px 22px;border-radius:24px;background:#fff;color:#111;font-weight:700}",
     "@media (orientation:portrait){#tc.land .tc-rot{display:flex}}"
   ].join("\n");
 
@@ -185,9 +192,21 @@
       var stick = el("div", "tc-stick", root);
       var knob = el("div", "tc-knob", stick);
       var sid = null, cx = 0, cy = 0, R = 60;
+      window.tcStick = { x: 0, y: 0, active: false };
       var home = function () { stick.style.left = ""; stick.style.top = ""; stick.style.bottom = ""; };
       var setDir = function (dx, dy) {
-        var m = Math.hypot(dx, dy), dead = 14;
+        R = stick.offsetWidth * 0.4 || 60;
+        var m = Math.hypot(dx, dy), dead = Math.max(8, R * 0.16);
+        // analog value: dead zone removed, then a gentle curve for fine control near the centre
+        var mag = m > dead ? Math.min(1, (m - dead) / (R - dead)) : 0;
+        mag = mag * (0.35 + 0.65 * mag);
+        var ax = m ? dx / m * mag : 0, ay = m ? dy / m * mag : 0;
+        window.tcStick = { x: ax, y: ay, active: sid !== null };
+        window.dispatchEvent(new CustomEvent("tc-stick", { detail: window.tcStick }));
+        stick.classList.toggle("act", sid !== null);
+        var k = Math.min(m, R) / (m || 1);
+        knob.style.transform = "translate(" + dx * k + "px," + dy * k + "px)";
+        if (cfg.analog) return;
         var ang = Math.atan2(dy, dx);
         var on = m > dead;
         // 8-way with generous diagonals
@@ -195,15 +214,14 @@
         var dn = on && Math.sin(ang) > 0.38, upk = on && Math.sin(ang) < -0.38;
         (upk ? down : up)("ArrowUp"); (dn ? down : up)("ArrowDown");
         (left ? down : up)("ArrowLeft"); (right ? down : up)("ArrowRight");
-        var k = Math.min(m, R) / (m || 1);
-        knob.style.transform = "translate(" + dx * k + "px," + dy * k + "px)";
       };
       var start = function (e) {
         if (sid !== null) return;
         sid = e.pointerId;
         try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
         // the stick re-centres under the thumb, so a press never starts already tilted
-        stick.style.left = (e.clientX - 75) + "px"; stick.style.top = (e.clientY - 75) + "px"; stick.style.bottom = "auto";
+        var h = stick.offsetWidth / 2;
+        stick.style.left = Math.max(4, e.clientX - h) + "px"; stick.style.top = Math.min(innerHeight - 2 * h - 4, e.clientY - h) + "px"; stick.style.bottom = "auto";
         cx = e.clientX; cy = e.clientY;
         setDir(e.clientX - cx, e.clientY - cy);
         e.preventDefault();
@@ -226,6 +244,7 @@
         e.preventDefault();
         try { n.setPointerCapture(e.pointerId); } catch (err) {}
         n.classList.add("on");
+        if (navigator.vibrate) try { navigator.vibrate(8); } catch (err) {}
         if (b.hold) { isDown = true; down(b.code, b.key); } else tap(b.code, b.key);
       });
       var rel = function () { n.classList.remove("on"); if (isDown) { isDown = false; up(b.code, b.key); } };
@@ -243,10 +262,22 @@
     }
 
     if (cfg.landscape) {
+      var goLand = function () {
+        var d = document.documentElement, rq = d.requestFullscreen || d.webkitRequestFullscreen;
+        var lock = function () { try { var o = screen.orientation; if (o && o.lock) o.lock("landscape").catch(function () {}); } catch (e) {} };
+        if (rq && !(document.fullscreenElement || document.webkitFullscreenElement)) {
+          try { var p = rq.call(d, { navigationUI: "hide" }); if (p && p.then) p.then(lock, function () {}); else lock(); } catch (e) {}
+        } else lock();
+      };
       var rot = el("div", "tc-rot", root);
       el("div", null, rot, "↻  Turn your phone sideways");
-      el("small", null, rot, "This game plays in landscape. Tap to play anyway.");
+      var go = el("div", "tc-go", rot, "Play fullscreen");
+      el("small", null, rot, "or tap anywhere else to play upright");
+      go.addEventListener("click", function (e) { e.stopPropagation(); goLand(); });
       rot.addEventListener("click", function () { root.classList.remove("land"); });
+      // first touch anywhere also goes fullscreen landscape (Android); iOS just ignores it
+      var first = function (e) { if (e.target && e.target.closest && e.target.closest(".tc-rot")) return; window.removeEventListener("pointerup", first, true); goLand(); };
+      window.addEventListener("pointerup", first, true);
     }
 
     // release everything if the page is hidden mid-press
